@@ -1,0 +1,27 @@
+Erdos #469 primitive pseudoperfect census (census469.c, 4 threads)
+
+Control N=100000000 (reproduces David Balsa 492ezo exactly): 14.6 s
+checkpoint 1000 count 19
+checkpoint 10000 count 128
+checkpoint 100000 count 490
+checkpoint 1000000 count 1966
+checkpoint 10000000 count 11485
+checkpoint 100000000 count 50749
+N=100000000 primitive=50749 odd=7565 even=43184 largest=99990784 candidates=224458 weird=173709 maxE=7115980 recip=0.347948481338446
+
+Main run N=400000000: 145 s wall (user 212 s)
+checkpoint 1000 count 19
+checkpoint 10000 count 128
+checkpoint 100000 count 490
+checkpoint 1000000 count 1966
+checkpoint 10000000 count 11485
+checkpoint 100000000 count 50749
+checkpoint 200000000 count 77952
+checkpoint 400000000 count 128929
+N=400000000 primitive=128929 odd=18183 even=110746 largest=399995104 candidates=834707 weird=705778 maxE=28388020 recip=0.348316737148261
+
+terms.txt: 128929 lines, sha256 87443b224c102a4ebac6c81f362576bc69effd5da0d66f3fefe9283dc0ec6540
+verify469.py: PASS (0.7 s; brute census to 200000, 62 sampled certificates, Decimal reciprocal sum, negative controls)
+Note: an early version had a bitset-initialisation bug caught by the
+10^8 control (50785 vs Balsa's 50749); fixed and the control then
+matched every published figure exactly before the main run.
