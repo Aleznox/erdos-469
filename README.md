@@ -70,11 +70,14 @@ tested, 705778 weird, 128929 primitive, largest excess
 
 `verify469.py` is independent of the census code: it recomputes the
 census from scratch to 200,000 (sigma sieve + big-int bitset subset
-sums; 667 terms, matching), checks the claimed counts, checkpoints
-and odd/even split, certifies 62 sampled terms across the full range
-directly from the definition, recomputes the reciprocal sum in
-40-digit Decimal arithmetic, and runs negative controls (the weird
-number 70 and multiples of 6 must be absent). It prints `PASS`.
+sums; 667 terms, matching), checks the SHA-256 digest of the full
+`terms.txt` list (so any single-term change is caught), the claimed
+counts, checkpoints and odd/even split, certifies 62 sampled terms
+across the full range directly from the definition, recomputes the
+reciprocal sum in 40-digit Decimal arithmetic, and runs negative
+controls (the weird number 70 and multiples of 6 must be absent; a
+same-length tampered list, 399995068 changed to 399995070, must be
+caught by the digest). It prints `PASS`.
 
 ## Reproduce
 
@@ -86,3 +89,8 @@ Timings (4 threads): control run to 10^8 in 14.6 s; main run to
 4·10^8 in 145 s wall. Memory is dominated by the marking array
 (1 byte per integer up to `N`). Without OpenMP it also builds and
 runs, slower. Not peer reviewed. MIT licence.
+
+## AI assistance
+
+The search, computation and code were produced with AI assistance
+(Muse, Meta), declared here and in the submission.

@@ -10,10 +10,14 @@ Does not use census469.c.  It
     definition (semiperfect by excess subset sum; primitive because
     no proper divisor is itself in the term set / semiperfect);
   * recomputes the reciprocal sum in 40-digit Decimal arithmetic;
+  * checks the SHA-256 digest of the full term list (one term per
+    line), so any single-term change to terms.txt is caught;
   * runs negative controls (the weird number 70 must be absent and
-    must fail the semiperfect test; a tampered list must be caught).
+    must fail the semiperfect test; a tampered list -- same length,
+    one term altered -- must be caught by the digest).
 Prints PASS on success.
 """
+import hashlib
 import sys
 from decimal import Decimal, getcontext
 
@@ -21,9 +25,18 @@ EXPECTED_COUNT = 128929
 EXPECTED_LARGEST = 399995104
 EXPECTED_ODD = 18183
 EXPECTED_RECIP = "0.348316737148261"
+# SHA-256 of terms.txt as published (one term per line, trailing
+# newline): a full-list integrity check, not just length/counts.
+EXPECTED_SHA256 = ("87443b224c102a4ebac6c81f362576bc69effd5da0d66f3fefe9"
+                   "283dc0ec6540")
 CHECKPOINTS = {1000: 19, 10000: 128, 100000: 490, 1000000: 1966,
                10000000: 11485, 100000000: 50749, 200000000: 77952,
                400000000: 128929}
+
+
+def terms_digest(terms):
+    return hashlib.sha256(
+        ("\n".join(map(str, terms)) + "\n").encode()).hexdigest()
 
 
 def divisors(n):
@@ -84,6 +97,8 @@ def census_bruteforce(limit):
 
 def main():
     terms = [int(x) for x in open("terms.txt") if x.strip()]
+    assert terms_digest(terms) == EXPECTED_SHA256, \
+        "terms.txt digest mismatch: list differs from the published one"
     assert terms == sorted(set(terms)), "terms not strictly increasing"
     assert terms[:6] == [6, 20, 28, 88, 104, 272], terms[:6]
     if EXPECTED_COUNT is not None:
@@ -120,9 +135,19 @@ def main():
     assert 70 not in termset and not is_semiperfect(70), "70 is weird"
     assert not is_semiperfect(12) or 12 not in termset  # 12 = multiple of 6
     assert 12 not in termset and 36 not in termset
-    tampered = terms[:-1]
-    assert len(tampered) != len(terms)
-    print("negative controls ok")
+    # Tampered-list controls: the digest must catch both a truncated
+    # list and a same-length list with a single term altered (the
+    # latter passes every count/checkpoint/odd-even check above).
+    assert terms_digest(terms[:-1]) != EXPECTED_SHA256
+    tampered = list(terms)
+    i = tampered.index(399995068)
+    tampered[i] = 399995070
+    assert len(tampered) == len(terms)
+    assert tampered == sorted(set(tampered))
+    assert terms_digest(tampered) != EXPECTED_SHA256, \
+        "tampered list was not caught"
+    print("negative controls ok (incl. same-length tampered list "
+          "caught by SHA-256 digest)")
     print("PASS")
     return 0
 
